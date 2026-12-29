@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Instrument Serif", ui-serif, Georgia, serif;
+
+  --color-paper: #f7f3ec;
+  --color-paper-deep: #eee8de;
+  --color-surface: #fffdf9;
+  --color-ink: #1d1c19;
+  --color-ink-soft: #5c554c;
+  --color-ink-faint: #746c61;
+  --color-line: #e4ddd2;
+  --color-line-strong: #cfc5b7;
+  --color-accent: #b84324;
+  --color-accent-dark: #973319;
+  --color-accent-soft: #f5e3da;
+  --color-moss: #2f6b50;
+  --color-moss-soft: #e8f0eb;
+
+  --shadow-card: 0 1px 2px rgb(29 28 25 / 0.04), 0 14px 34px -20px rgb(29 28 25 / 0.2);
+  --shadow-card-hover: 0 2px 4px rgb(29 28 25 / 0.05), 0 22px 44px -22px rgb(29 28 25 / 0.26);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: var(--color-accent);
+    color: var(--color-surface);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes gentle-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-rise {
+  animation: rise-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-rise-delay-1 {
+  animation-delay: 90ms;
+}
+
+.animate-rise-delay-2 {
+  animation-delay: 180ms;
+}
+
+.animate-rise-delay-3 {
+  animation-delay: 270ms;
+}
+
+.animate-gentle-float {
+  animation: gentle-float 7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-rise,
+  .animate-gentle-float {
+    animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
