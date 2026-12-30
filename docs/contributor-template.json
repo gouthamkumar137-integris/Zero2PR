@@ -1,0 +1,9 @@
+{
+  "name": "Ada Lovelace",
+  "github": "ada-lovelace",
+  "bio": "Frontend learner exploring open source. I enjoy turning design ideas into accessible interfaces.",
+  "skills": ["JavaScript", "React", "Git"],
+  "links": {
+    "portfolio": "https://example.com"
+  }
+}
