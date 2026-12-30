@@ -1,0 +1,63 @@
+name: Validate contributor profiles
+
+on:
+  pull_request:
+    paths:
+      - 'src/data/contributors/**'
+      - 'scripts/validate-contributors.mjs'
+      - 'src/lib/contributorRules.js'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Ensure contributor PRs only change profile files
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          mapfile -t changed < <(git diff --name-only --diff-filter=ACMRD "$BASE_SHA...$HEAD_SHA")
+          if [ "${#changed[@]}" -eq 0 ]; then
+            echo "No changed files detected."
+            exit 0
+          fi
+
+          has_profile=false
+          for file in "${changed[@]}"; do
+            if [[ "$file" =~ ^src/data/contributors/[a-z0-9][a-z0-9-]*\.json$ ]]; then
+              has_profile=true
+            fi
+          done
+
+          if [ "$has_profile" = true ]; then
+            for file in "${changed[@]}"; do
+              if ! [[ "$file" =~ ^src/data/contributors/[a-z0-9][a-z0-9-]*\.json$ ]]; then
+                echo "::error::Contributor profile pull requests may only add or edit src/data/contributors/<username>.json. Unexpected change: $file"
+                exit 1
+              fi
+            done
+
+            deleted="$(git diff --name-only --diff-filter=D "$BASE_SHA...$HEAD_SHA" -- 'src/data/contributors/*.json')"
+            if [ -n "$deleted" ]; then
+              echo "::error::Contributor profile pull requests must not delete existing profile files:"
+              echo "$deleted"
+              exit 1
+            fi
+          fi
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Validate contributor profiles and directory
+        run: node scripts/validate-contributors.mjs
